@@ -19,7 +19,8 @@
 
 #include <CGL_Context.h>
 #include <CGL_Shader_Color.h>
-#include <CGL_Shader_Blurline.h>
+//#include <CGL_Shader_Blurline.h>
+#include <CGL_Shader_Blurline2.h>
 #include <CGL_Shader_Texture.h>
 #include <CGL_Shader_Noise.h>
 #include <GLline/CLineStrip.h>

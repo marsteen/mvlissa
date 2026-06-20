@@ -24,6 +24,7 @@
 #include <GLline/CPointData.h>
 #include <GLline/CRingData.h>
 #include <GLline/CPointObject.h>
+#include <GLline/CBubbleObject.h>
 #include <CPlayObject.h>
 #include <CFrameBuffer.h>
 
@@ -228,6 +229,7 @@ void CContextLissa::MouseMove(int xrel, int yrel, bool lb, bool rb)
 
 static const float ColorGreen[] = { 1.0f, 1.0f, 1.0f, 1.0f };   // 2
 
+#if 0
 //---------------------------------------------------------------------------
 //
 //
@@ -304,4 +306,150 @@ void CContextLissa::Draw2D()
 
     glUseProgram(0);
     //cout << "Draw2D() END" << endl;
+}
+#endif
+
+//---------------------------------------------------------------------------
+//
+//
+// Klasse:  CContextBlurline
+// Methode  Draw2D
+//
+//
+//---------------------------------------------------------------------------
+
+void CContextLissa::Draw2D()
+{
+
+  static long long fc;
+  //
+  // Farbiges Quadrat zeichnen
+  //
+
+	//cout << "Draw2D()" << endl;
+
+
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    static const float ColorOrange[] = { 1.0f, 0.5f, 0.1f, 0.9f };
+	static const float ColorBlue[]   = { 0.1f, 0.2f, 0.8f, 0.9f };
+	static const float ColorGreen[]  = { 0.1f, 0.8f, 0.2f, 0.9f };
+	static const float ColorPink[]   = { 0.9f, 0.1f, 0.9f, 0.9f };
+
+    mAspect = 1.777f;
+	mBlurlineShader->UseProgram();
+    mBlurlineShader->SetUniformFloat("uAspect", mAspect);
+    mBlurlineShader->NewPhase();
+	checkGlError("SetUniformFloat");
+
+
+	GlobalAspect = mAspect;
+
+	static float a2;
+	static CVector2<float> p2;
+ 	CVector2<float> org(-0.1f, 0.1f);;
+
+
+
+	a2   += 0.01f;
+	p2.x += 0.001f;
+
+	mBlurlineShader->SetObjAngle(a2);
+	mBlurlineShader->SetObjPos(p2.x, p2.y);
+	mBlurlineShader->SetObjOrigin(org.x, org.y);
+
+/*
+	DrawLine(mBlurlineShader, 0.0, 0.0,  1.0,  1.0, ColorOrange);
+	DrawLine(mBlurlineShader, 0.0, 0.0, -1.0,  1.0, ColorOrange);
+ 	DrawLine(mBlurlineShader, 0.0, 0.0,  1.0, -1.0, ColorOrange);
+	DrawLine(mBlurlineShader, 0.0, 0.0, -1.0, -1.0, ColorBlue);
+*/
+
+
+#define POINTS 8
+#define BUBBLES 4096
+
+	static CLineData LineData[4];
+	static CRingData RingData[4];
+	static CPointObject* PointObject;
+    static CPointObject* BubbleObject;
+
+	if (PointObject == NULL)
+	{
+		PointObject = new CPointObject[POINTS];
+        for (int j = 0; j < 100000; j++)
+        {
+            for (int i = 0; i < POINTS; i++)
+            {
+                if (j == 0)
+                {
+                  PointObject[i].InitRandom();
+                }
+                PointObject[i].NewPhase();
+            }
+        }
+	}
+
+
+	if (BubbleObject == NULL)
+	{
+		BubbleObject = new CBubbleObject[BUBBLES];
+        for (int j = 0; j < 100000; j++)
+        {
+          for (int i = 0; i < BUBBLES; i++)
+          {
+            if (j == 0)
+            {
+              BubbleObject[i].InitRandom();
+            }
+            BubbleObject[i].NewPhase();
+          }
+        }
+	}
+
+
+
+
+  /*
+	LineData[0].Draw(mBlurlineShader, -0.2f, 0.2f,  0.0f, 0.2f, LINE_W, ColorOrange);
+	LineData[1].Draw(mBlurlineShader,  0.0f, 0.2f,  0.0f, 0.0f, LINE_W, ColorOrange);
+ 	LineData[2].Draw(mBlurlineShader,  0.0f, 0.0f, -0.2f, 0.0f, LINE_W, ColorOrange);
+	LineData[3].Draw(mBlurlineShader, -0.2f, 0.0f, -0.2f, 0.2f, LINE_W, ColorBlue);
+	*/
+
+	glEnableVertexAttribArray(mBlurlineShader->VertAttrib());
+	glEnableVertexAttribArray(mBlurlineShader->TextAttrib());
+
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE);
+
+
+	glDisable(GL_CULL_FACE);
+	//RingData[0].Draw(mBlurlineShader, 0.0f, 0.2f, 0.2f, 1.0f, 128, ColorPink);
+
+
+	mBlurlineShader->SetBrightness(0.5f);
+	for (int i = 0; i < POINTS; i++)
+	{
+        const CVector3<double>& phase = PointObject[i].mPhase;
+        PointObject[i].NewPhase();
+        mBlurlineShader->SetPhase(phase.x, phase.y, phase.z);
+		PointObject[i].Draw(mBlurlineShader);
+        PointObject[i].Move();
+	}
+
+	mBlurlineShader->SetBrightness(0.1f);
+    for (int i = 0; i < BUBBLES; i++)
+    {
+        const CVector3<double>& phase = BubbleObject[i].mPhase;
+        BubbleObject[i].NewPhase();
+        mBlurlineShader->SetPhase(phase.x, phase.y, phase.z);
+        BubbleObject[i].Draw(mBlurlineShader);
+        BubbleObject[i].Move();
+    }
+
+    glDisableVertexAttribArray(mBlurlineShader->VertAttrib());
+    glDisableVertexAttribArray(mBlurlineShader->TextAttrib());
+
+    glUseProgram(0);
 }

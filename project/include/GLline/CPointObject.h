@@ -1,24 +1,28 @@
 #ifndef CPointObject_H
 #define CPointObject_H
 
-#include <CVector2T.h>
 #include <CRectT.h>
-#include <GLline/CPointData.h>
+#include <CVector2T.h>
+#include <CVector3T.h>
+#include "CPointData.h"
 #include <CGL_Shader_Blurline.h>
 
 class CPointObject
 {
-    public:
+	public:
 
-        void InitRandom();
-        void Init(float xpos, float ypos, float size, const float* color);
-        void Draw(CGL_Shader_Blurline* shader);
+        virtual void InitRandom();
+        virtual void Draw(CGL_Shader_Blurline* shader);
+        virtual void Move();
+        virtual void NewPhase();
 
-        CVector2<float> mPos;
-        CVector2<float> mDir;
-        CPointData mPointData;
-        float mColor[4];
-        float mPointSize;
-        CRectT<float> mPosRect;
+        CVector2<float>  mPos;
+        CVector2<float>  mDir;
+        CVector3<double> mPhase;
+        CVector3<double> mPhaseSpeed;
+        CPointData       mPointData;
+        float            mColor[4];
+        float            mPointSize;
+        CRectT<float>    mPosRect;
 };
 #endif

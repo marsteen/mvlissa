@@ -1,8 +1,10 @@
 #ifndef CPlayObject_H
 #define CPlayObject_H
 
+#include <CRectT.h>
 #include <GLline/CPointObject.h>
 #include <GLline/CLineData.h>
+
 
 class CPlayObject : public CLineData
 {

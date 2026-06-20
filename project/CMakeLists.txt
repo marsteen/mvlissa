@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.10)
-project("mvlissa")
+project("realm2")
 
 message("System: ${CMAKE_SYSTEM_NAME}")
 
-include_directories(include source /usr/include/GL /usr/local/include)
+include_directories(include source include/GLline /usr/include/GL /usr/local/include)
 #link_directories(./lib-extern/mac)
 
 set(SRCBASE "source")
@@ -16,7 +16,7 @@ set(CMAKE_CXX_FLAGS  "${CMAKE_CXX_FLAGS} -DGLEW_STATIC")
 
 set(BINDIR  "./build/bin/${CMAKE_SYSTEM_NAME}")
 
-add_executable(mvlissa
+add_executable(${CMAKE_PROJECT_NAME}
            ${SRCBASE}/mainSdl.cpp
            ${SRCBASE}/CSDLblurline.cpp
            ${SRCBASE}/CContextLissa.cpp
@@ -28,7 +28,7 @@ add_executable(mvlissa
            ${LIBBASE}/CGL_Context.cpp
            ${LIBBASE}/CGL_Shader.cpp
            ${LIBBASE}/CGL_Shader_Color.cpp
-           ${LIBBASE}/CGL_Shader_Blurline.cpp
+           ${LIBBASE}/CGL_Shader_Blurline2.cpp
            ${LIBBASE}/CGL_Shader_Texture.cpp
            ${LIBBASE}/CGL_Shader_Noise.cpp
            ${LIBBASE}/CGL_Basic.cpp
@@ -41,8 +41,8 @@ add_executable(mvlissa
            ${LIBBASE}/CBlockOperations.cpp
            ${LIBBASE}/shader/shader_color_vert.cpp
            ${LIBBASE}/shader/shader_color_frag.cpp
-           ${LIBBASE}/shader/shader_blurline_vert.cpp
-           ${LIBBASE}/shader/shader_blurline_frag.cpp
+           ${LIBBASE}/shader/shader_blurline2_vert.cpp
+           ${LIBBASE}/shader/shader_blurline2_frag.cpp
            ${LIBBASE}/shader/shader_texture_vert.cpp
            ${LIBBASE}/shader/shader_texture_frag.cpp
            ${LIBBASE}/shader/shader_noise_vert.cpp
@@ -50,7 +50,8 @@ add_executable(mvlissa
            ${GLBASE}/CLineData.cpp
            ${GLBASE}/CPointData.cpp
            ${GLBASE}/CPointObject.cpp
-           ${GLBASE}/CLineStrip.cpp)
+           ${GLBASE}/CLineStrip.cpp
+           ${GLBASE}/CBubbleObject.cpp)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     #
@@ -111,4 +112,4 @@ endif()
 
 
 file(MAKE_DIRECTORY ${BINDIR})
-set_target_properties(mvlissa PROPERTIES OUTPUT_NAME ../${BINDIR}/mvlissa)
+set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES OUTPUT_NAME ../${BINDIR}/${CMAKE_PROJECT_NAME})

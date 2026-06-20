@@ -15,6 +15,7 @@
 
 #ifndef CPIXEL24_H
 #define CPIXEL24_H
+#include <cstdint>
 #include <CPixel.h>
 
 class CPixel24 : public CPixel
